@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rumi — AI-Powered Social Matching</title>
+  <meta name="description" content="Talk about what interests you, get matched with like-minded people. Topic-driven matching powered by AI.">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Rumi — AI-Powered Social Matching">
+  <meta property="og:description" content="Talk about what interests you. Meet people who get it.">
+  <meta property="og:url" content="https://rumiconnection.github.io/rumi/">
+  <meta property="og:site_name" content="Rumi">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Rumi — AI-Powered Social Matching">
+  <meta name="twitter:description" content="Talk about what interests you. Meet people who get it.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@1,500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            logo: ['Lora', 'serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    :root {
+      --background: #fafbfc;
+      --foreground: #374151;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --glass-shadow: rgba(0, 0, 0, 0.04);
+      --orb-blue: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      --orb-pink: linear-gradient(135deg, #fce7f3, #fbcfe8);
+      --orb-purple: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+      --orb-green: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      --orb-opacity: 0.5;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Floating orbs */
+    .floating-orbs {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: var(--orb-opacity);
+      animation: float 20s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 200px; height: 200px;
+      background: var(--orb-blue);
+      top: -60px; left: -60px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 180px; height: 180px;
+      background: var(--orb-pink);
+      top: 50%; right: -50px;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 160px; height: 160px;
+      background: var(--orb-purple);
+      bottom: -30px; left: 30%;
+      animation-delay: -10s;
+    }
+    .orb-4 {
+      width: 140px; height: 140px;
+      background: var(--orb-green);
+      top: 30%; left: 10%;
+      animation-delay: -15s;
+    }
+
+    @media (min-width: 768px) {
+      .orb-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+      .orb-2 { width: 350px; height: 350px; right: -80px; }
+      .orb-3 { width: 300px; height: 300px; bottom: -50px; }
+      .orb-4 { width: 250px; height: 250px; }
+    }
+
+    @media (max-width: 767px) {
+      .orb { filter: blur(60px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 10px) scale(1.02); }
+    }
+
+    /* Glass card */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 24px var(--glass-shadow), 0 1px 2px var(--glass-shadow);
+    }
+
+    /* Chat bubbles */
+    .bubble-ai {
+      background: #f3f4f6;
+      border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+    }
+    .bubble-user {
+      background: #3b82f6;
+      color: white;
+      border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+    }
+    .bubble-match {
+      background: linear-gradient(135deg, #ede9fe, #e0f2fe);
+      border: 1px solid #c7d2fe;
+      border-radius: 1.25rem;
+    }
+
+    /* Fade in animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating orbs background -->
+  <div class="floating-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <main class="relative z-10">
+
+    <!-- Hero -->
+    <section class="min-h-screen flex items-center justify-center px-4 py-20">
+      <div class="glass rounded-3xl max-w-2xl w-full p-8 md:p-12 text-center">
+        <h1 class="font-logo italic text-5xl md:text-6xl text-gray-700 mb-4">Rumi</h1>
+        <p class="text-xl md:text-2xl text-gray-500 mb-2">AI-Powered Social Matching</p>
+        <p class="text-gray-400 mb-8 max-w-md mx-auto">Talk about what interests you. Meet people who get it.</p>
+        <a href="https://rumi-chat.com" class="inline-block bg-gray-700 hover:bg-gray-800 text-white px-8 py-3 rounded-full text-lg font-medium transition-colors">
+          Try Rumi
+        </a>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-20 px-4">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-semibold text-center text-gray-700 mb-12 fade-in">How It Works</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="glass rounded-2xl p-6 text-center fade-in">
+            <div class="text-4xl mb-4">💬</div>
+            <h3 class="font-semibold text-gray-700 mb-2">Tell Rumi what's on your mind</h3>
+            <p class="text-gray-500 text-sm">Movies, sports, philosophy — anything you want to talk about.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 text-center fade-in">
+            <div class="text-4xl mb-4">✨</div>
+            <h3 class="font-semibold text-gray-700 mb-2">AI finds your match</h3>
+            <p class="text-gray-500 text-sm">Rumi understands your interests and searches for someone compatible.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 text-center fade-in">
+            <div class="text-4xl mb-4">🤝</div>
+            <h3 class="font-semibold text-gray-700 mb-2">Start chatting</h3>
+            <p class="text-gray-500 text-sm">Get a personalized icebreaker and dive into a real conversation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mock Chat Demo -->
+    <section class="py-20 px-4">
+      <div class="max-w-lg mx-auto">
+        <h2 class="text-3xl font-semibold text-center text-gray-700 mb-12 fade-in">See It in Action</h2>
+        <div class="glass rounded-3xl p-6 space-y-4 fade-in">
+          <!-- Rumi message -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-logo italic text-gray-500 shrink-0">R</div>
+            <div class="bubble-ai px-4 py-2.5 max-w-xs">
+              <p class="text-sm text-gray-700">What would you like to talk about?</p>
+            </div>
+          </div>
+          <!-- User message -->
+          <div class="flex justify-end">
+            <div class="bubble-user px-4 py-2.5 max-w-xs">
+              <p class="text-sm">I've been really into sci-fi movies lately</p>
+            </div>
+          </div>
+          <!-- Rumi message -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-logo italic text-gray-500 shrink-0">R</div>
+            <div class="bubble-ai px-4 py-2.5 max-w-xs">
+              <p class="text-sm text-gray-700">Nice! What got you hooked — a specific film, or the genre in general?</p>
+            </div>
+          </div>
+          <!-- User message -->
+          <div class="flex justify-end">
+            <div class="bubble-user px-4 py-2.5 max-w-xs">
+              <p class="text-sm">Arrival blew my mind. Love anything that makes you think</p>
+            </div>
+          </div>
+          <!-- Rumi message -->
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-logo italic text-gray-500 shrink-0">R</div>
+            <div class="bubble-ai px-4 py-2.5 max-w-xs">
+              <p class="text-sm text-gray-700">Great taste! Someone here also loves mind-bending sci-fi. Want to connect?</p>
+            </div>
+          </div>
+          <!-- Match result -->
+          <div class="bubble-match px-4 py-3 text-center">
+            <p class="text-sm font-medium text-indigo-700 mb-1">✨ Match found!</p>
+            <p class="text-xs text-gray-600">Icebreaker: "They're a huge sci-fi fan who loved Interstellar — ask about their take on the time dilation scene!"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Not Photos -->
+    <section class="py-20 px-4">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl font-semibold text-center text-gray-700 mb-12 fade-in">Why Topics, Not Photos?</h2>
+        <div class="glass rounded-3xl overflow-hidden fade-in">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200/50">
+                <th class="text-left p-4 md:p-5 text-gray-400 font-medium">Traditional Apps</th>
+                <th class="text-left p-4 md:p-5 text-gray-700 font-medium">Rumi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-gray-100/50">
+                <td class="p-4 md:p-5 text-gray-400">Swipe on photos</td>
+                <td class="p-4 md:p-5 text-gray-700">Talk about interests</td>
+              </tr>
+              <tr class="border-b border-gray-100/50">
+                <td class="p-4 md:p-5 text-gray-400">Generic "hey" openers</td>
+                <td class="p-4 md:p-5 text-gray-700">AI-generated personalized icebreakers</td>
+              </tr>
+              <tr class="border-b border-gray-100/50">
+                <td class="p-4 md:p-5 text-gray-400">Identity exposed upfront</td>
+                <td class="p-4 md:p-5 text-gray-700">Privacy-first: reveal when you choose</td>
+              </tr>
+              <tr class="border-b border-gray-100/50">
+                <td class="p-4 md:p-5 text-gray-400">You figure out what to say</td>
+                <td class="p-4 md:p-5 text-gray-700">AI suggests topics you'll both enjoy</td>
+              </tr>
+              <tr>
+                <td class="p-4 md:p-5 text-gray-400">Age verification optional</td>
+                <td class="p-4 md:p-5 text-gray-700">Age-verified, minors only match minors</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-20 px-4">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-semibold text-center text-gray-700 mb-12 fade-in">Features</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="glass rounded-2xl p-6 fade-in">
+            <div class="text-2xl mb-3">🎯</div>
+            <h3 class="font-semibold text-gray-700 mb-2">Topic-Driven Matching</h3>
+            <p class="text-gray-500 text-sm">Matched by what you want to talk about, not how you look. Rumi uses semantic understanding — "hiking" matches "outdoor adventure" even without the same keywords.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 fade-in">
+            <div class="text-2xl mb-3">💡</div>
+            <h3 class="font-semibold text-gray-700 mb-2">AI Icebreakers</h3>
+            <p class="text-gray-500 text-sm">Never struggle with "what do I say first?" again. Both people get a personalized conversation starter based on their shared interests.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 fade-in">
+            <div class="text-2xl mb-3">🛡️</div>
+            <h3 class="font-semibold text-gray-700 mb-2">Privacy-First</h3>
+            <p class="text-gray-500 text-sm">Your identity stays hidden until you decide to share it. Rumi acts as an intermediary — you control what's revealed and when.</p>
+          </div>
+          <div class="glass rounded-2xl p-6 fade-in">
+            <div class="text-2xl mb-3">✅</div>
+            <h3 class="font-semibold text-gray-700 mb-2">Safe by Design</h3>
+            <p class="text-gray-500 text-sm">Age verification required. Content moderation built in. Minors only match with minors. AI monitors for age-behavior inconsistencies.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Footer -->
+    <section class="py-20 px-4">
+      <div class="max-w-lg mx-auto text-center">
+        <div class="glass rounded-3xl p-8 md:p-12 fade-in">
+          <span class="inline-block bg-indigo-100 text-indigo-600 text-xs font-medium px-3 py-1 rounded-full mb-4">Beta</span>
+          <h2 class="text-2xl md:text-3xl font-semibold text-gray-700 mb-3">Real connections start with understanding</h2>
+          <p class="text-gray-400 mb-6">Driven by topics, not photos.</p>
+
+          <!-- Invite codes -->
+          <div class="mb-6">
+            <p class="text-gray-500 text-sm mb-3">Grab an invite code and get started:</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-8XA2BK2S</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-2ZHWTZSD</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-A53S8LM3</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-FZSKVVJH</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-FMZEZXG3</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-S3LJTJKP</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-7RXT8VKH</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-FAAX22XJ</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-G6QYLXSJ</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-VJ2PASQ9</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-3RJVN2L4</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-Z5VWT97B</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-NDTE6PDB</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-7QSKN7VR</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-PHK4FC98</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-E2ZPUQPQ</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-QTXUBPB9</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-N7PFMSGD</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-RZG5KYQT</code>
+              <code class="bg-gray-100 rounded px-2 py-1.5 text-gray-600 select-all">RUMI-RK4EDFU2</code>
+            </div>
+            <p class="text-gray-400 text-xs mt-2">Each code can only be used once. First come, first served.</p>
+          </div>
+
+          <a href="https://rumi-chat.com" class="inline-block bg-gray-700 hover:bg-gray-800 text-white px-8 py-3 rounded-full text-lg font-medium transition-colors">
+            Try Rumi
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-gray-400 text-xs">
+      <p>Built with Next.js, TypeScript, Tailwind CSS, Supabase, and OpenAI GPT-4.1</p>
+    </footer>
+
+  </main>
+
+  <!-- Scroll fade-in animation -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
